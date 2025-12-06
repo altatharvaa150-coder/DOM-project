@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Focus Timer</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* --- COMPACT GLOBAL STYLES --- */
+    body {
+      margin: 0;
+      height: 100vh; /* Force full height to center vertically */
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden; /* Prevent body scroll if possible */
+    }
+
+    /* --- COMPACT CARD --- */
+    #app {
+      display: block;
+      width: 100%;
+      max-width: 380px; /* Much smaller width */
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      overflow: hidden;
+      color: #333;
+    }
+
+    /* --- TIMER SECTION --- */
+    .timer-section {
+      padding: 20px; /* Reduced padding */
+      text-align: center;
+      background: #f0faff;
+      border-bottom: 1px solid #d1e9f5;
+    }
+
+    #display {
+      font-size: 4.5rem; /* Reduced from 8rem */
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #003366;
+      line-height: 1;
+      margin-bottom: 15px;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    /* Main Controls */
+    .main-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .control-btn {
+      padding: 6px 16px; /* Smaller buttons */
+      border-radius: 50px;
+      border: 2px solid #003366;
+      color: #003366;
+      background: white;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .control-btn:hover {
+      background: #e6f2ff;
+      transform: translateY(-1px);
+    }
+
+    /* --- CONFIGURATION SECTION --- */
+    .config-section-container {
+      padding: 20px; /* Reduced padding */
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+      display: none; /* Hide header text to save space */
+    }
+
+    .config-group {
+      margin-bottom: 15px; /* Tighter spacing */
+    }
+
+    .config-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5a7d9a;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    /* Presets - 3 Columns */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .preset {
+      width: 100%;
+      padding: 6px;
+      font-size: 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: white;
+      cursor: pointer;
+      color: #333;
+    }
+    .preset.active {
+      background: #003366;
+      color: white;
+      border-color: #003366;
+    }
+
+    /* Input group */
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    #secondsInput {
+      flex-grow: 1;
+      padding: 6px 10px;
+      border: 2px solid #b3d9ff;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #003366;
+      font-weight: 600;
+      height: 36px;
+      box-sizing: border-box;
+    }
+    
+    #startBtn {
+      padding: 0 20px;
+      background: #003366;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      height: 36px;
+    }
+    #startBtn:hover {
+      background: #002244;
+    }
+
+    /* Settings */
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0; /* Tighter rows */
+      border-top: 1px solid #eee;
+      font-size: 0.8rem;
+      color: #444;
+    }
+    .settings-row:first-of-type {
+      border-top: none;
+    }
+    
+    /* Select Dropdown */
+    select {
+      font-size: 0.8rem;
+      padding: 2px;
+    }
+
+    /* --- DARK MODE OVERRIDES --- */
+    body:has(#darkToggle:checked) {
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    }
+    body:has(#darkToggle:checked) #app {
+      background: #1a1a1a;
+      color: #eee;
+    }
+    body:has(#darkToggle:checked) .timer-section {
+      background: #111;
+      border-bottom-color: #333;
+    }
+    body:has(#darkToggle:checked) #display {
+      color: #4facfe; 
+    }
+    body:has(#darkToggle:checked) .control-btn {
+      background: #333;
+      color: #4facfe;
+      border-color: #4facfe;
+    }
+    body:has(#darkToggle:checked) .config-label {
+      color: #888;
+    }
+    body:has(#darkToggle:checked) #secondsInput {
+      background: #333;
+      border-color: #444;
+      color: #eee;
+    }
+    body:has(#darkToggle:checked) .settings-row {
+      border-top-color: #333;
+      color: #ccc;
+    }
+    body:has(#darkToggle:checked) .preset {
+      background: #333;
+      color: #ddd;
+      border-color: #444;
+    }
+    body:has(#darkToggle:checked) .preset.active {
+      background: #4facfe;
+      color: #000;
+      border-color: #4facfe;
+    }
+    body:has(#darkToggle:checked) #startBtn {
+      background: #4facfe;
+      color: #000;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    
+    <div class="timer-section">
+      <div id="display">00:10</div>
+
+      <div class="main-controls" role="group">
+        <button id="stopBtn" class="control-btn">Pause</button>
+        <button id="resumeBtn" class="control-btn">Resume</button>
+        <button id="resetBtn" class="control-btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="config-section-container">
+      
+      <div class="config-group">
+        <label class="config-label">Quick Select</label>
+        <div class="presets">
+          <button class="ghost preset active" data-seconds="5">5s</button>
+          <button class="ghost preset" data-seconds="10">10s</button>
+          <button class="ghost preset" data-seconds="60">1m</button>
+          <button class="ghost preset" data-seconds="300">5m</button>
+          <button class="ghost preset" data-seconds="1500">25m</button>
+          <button class="ghost preset" data-seconds="3600">1h</button>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">Custom Duration</label>
+        <div class="input-row">
+          <input id="secondsInput" type="number" min="1" value="10" placeholder="Secs" aria-label="Seconds input" />
+          <button id="startBtn">START</button>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <label class="config-label">Preferences</label>
+        
+        <div class="settings-row">
+          <span>End Sound</span>
+          <select id="endSoundSelect">
+            <option value="ding-411634.mp3">Beep 1</option>
+            <option value="beep-329314.mp3">Beep 2</option>
+            <option value="timer ending3.mp3">Beep 3</option>
+          </select>
+        </div>
+
+        <div class="settings-row">
+          <span>Volume</span>
+          <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" style="width: 80px;" />
+        </div>
+
+        <div class="settings-row">
+          <span>Notifications</span>
+          <input type="checkbox" id="notifyToggle" />
+        </div>
+
+        <div class="settings-row">
+          <span>Dark Mode</span>
+          <input id="darkToggle" type="checkbox" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <audio src="tick-loop.mp3" preload="auto"></audio>
+  <audio src="tick-last.mp3" preload="auto"></audio>
+  <audio src="timer ending.mp3" preload="auto"></audio>
+  <audio src="countdown timer.mp3" preload="auto"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
